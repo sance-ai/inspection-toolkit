@@ -21,7 +21,8 @@ silently, no secrets to store.
 
 - MCP server `sance-ai` (https://mcp-inspection.ru.sance.ai): platform/product overviews,
   per-area agent inspection, prompt texts and authoring, dialogue debug bundles,
-  historical LLM system prompts, platform docs, synthetic-customer tests and client feedback.
+  historical LLM system prompts, platform docs, synthetic-customer tests, client feedback
+  and dialogue transcripts in bulk.
 - Skills:
   - `sance-inspection` — orientation, auth troubleshooting, workflow routing;
   - `review-agent-config` — config coherence review methodology;
@@ -36,7 +37,10 @@ silently, no secrets to store.
     dialogues), run them against the live agent or a draft version, triage the results
     and report findings;
   - `work-client-feedback` — read the feedback queue, investigate remarks, then reply,
-    move cards and resolve comments after approval of the exact text or change.
+    move cards and resolve comments after approval of the exact text or change;
+  - `speech-insights` — what customers ask, object to and decide across many dialogues:
+    export every dialogue of a filtered set as transcripts, read them all (with subagents),
+    report counts with denominators and quotes with message ids.
 
 Authoring knowledge (prompt anatomy, the English/Russian split, playbook rules) is
 served by the MCP as the `prompt-authoring` and `playbooks` topics, and how

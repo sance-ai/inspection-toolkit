@@ -41,6 +41,10 @@ topics. Do not guess area or topic names — read them from there.
   dates; `reply_type` defaults to dialogues where the customer replied (pass `"all"`
   for unanswered outreach); synthetic customers are excluded unless
   `include_simulated=true`. Then export only the dialogues worth reading.
+- Given a question about what is SAID across many dialogues ("what do customers object to",
+  "why do they refuse", "how does the bot handle price questions") → `export_dialogues` with
+  the same filters: every matching dialogue as Markdown transcripts, in zip parts of 500.
+  Follow `speech-insights`.
 - Given a question about where some TEXT is used ("which prompts mention the client's
   job title", "where do we promise a discount") → `search_agent_text`, see Completeness.
 
@@ -82,6 +86,7 @@ sample. Answering from part of the data is acceptable only when you say so first
 | "Nothing works / channels dead / CRM not syncing / leads not importing" | `check-agent-setup` |
 | "Test the agent with simulated customers / did this prompt change break anything / compare the draft with the live version / replay these real dialogues" | `test-with-synthetic-customers` |
 | "What did the client complain about / work through the feedback queue / answer the client's comments" | `work-client-feedback` |
+| "What do customers ask / object to / why do they refuse / where do conversations break — across many dialogues" | `speech-insights` |
 
 ## Tool etiquette (save context, never coverage)
 
@@ -99,7 +104,9 @@ sample. Answering from part of the data is acceptable only when you say so first
   and expire in ~10 minutes — on failure just ask the tool again. Keep `.sance/` in
   `.gitignore`. Sending an edited prompt back works the same way in reverse:
   `prepare_prompt_upload` → `curl -sf -T <file> "<url>"` → write tool with
-  `upload_id` + `content_sha256`.
+  `upload_id` + `content_sha256`. `export_dialogues` returns zips (one per part of 500
+  dialogues) to unzip into `.sance/dialogues_<export_id>/`; the export itself lives 24 hours,
+  and `export_dialogues_part` gives a new link for any part.
 - To skip the permission prompt on every download, the user can allow
   `Bash(curl -sf *mcp-inspection.ru.sance.ai*)` in their Claude Code
   settings — suggest it, never edit their settings yourself.
