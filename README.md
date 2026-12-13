@@ -1,34 +1,53 @@
-# Sance Inspection Toolkit
+# Sance Operator Plugin
 
-Claude Code plugin for Sance AI CSMs: connects the platform inspection MCP server
-and installs workflows for configuration review, dialogue debugging, prompt authoring,
-synthetic-customer tests and client feedback.
+Claude Code plugin for Sance AI staff: connects the platform's `sance-ai` MCP server and
+installs the skills for working on a company's agents — the platform's knowledge base,
+configuration review, dialogue debugging, prompt authoring, synthetic-customer tests, client
+feedback and research across many dialogues.
 
 ## Install (once per laptop)
 
 In Claude Code:
 
 ```
-/plugin marketplace add sance-ai/inspection-toolkit
-/plugin install sance-inspection@sance
+/plugin marketplace add sance-ai/operator-plugin
+/plugin install sance-operator@sance
 ```
 
 Restart the session. The first tool call opens a browser — a consent page, then
 Yandex login. Use your work (`@ru.sance.ai`) Yandex account. Done: tokens refresh
 silently, no secrets to store.
 
+### Coming from `sance-inspection`
+
+The plugin was renamed. Remove the old one and install the new one:
+
+```
+/plugin uninstall sance-inspection@sance
+/plugin marketplace update sance
+/plugin install sance-operator@sance
+```
+
+Permission rules in your Claude Code settings that name
+`mcp__plugin_sance-inspection_sance-ai__...` need the new prefix
+`mcp__plugin_sance-operator_sance-ai__...` (the server, its URL and your login are unchanged).
+
 ## What you get
 
-- MCP server `sance-ai` (https://mcp-inspection.ru.sance.ai): platform/product overviews,
-  per-area agent inspection, prompt texts and authoring, dialogue debug bundles,
-  historical LLM system prompts, platform docs, synthetic-customer tests, client feedback
-  and dialogue transcripts in bulk.
+- MCP server `sance-ai` (https://mcp-inspection.ru.sance.ai):
+  - the platform's knowledge base, the same one the platform serves from the build that runs:
+    `knowledge_map` (the platform map and the catalog of documents and guides),
+    `knowledge_search` (find units and sections by words, API operations and schemas
+    included), `knowledge_get` (read one unit or one section);
+  - per-area agent inspection, prompt texts and authoring, dialogue debug bundles, historical
+    LLM system prompts, synthetic-customer tests, client feedback and dialogue transcripts in
+    bulk.
 - Skills:
-  - `sance-inspection` — orientation, auth troubleshooting, workflow routing;
-  - `review-agent-config` — config coherence review methodology;
-  - `debug-dialogue` — "why did the bot do that" investigation methodology;
-  - `check-agent-setup` — integration/readiness sweep methodology.
-
+  - `sance-operator` — start here: the knowledge base, login troubleshooting, which skill
+    for which question, tool etiquette, the rules for the tools that write;
+  - `review-agent-config` — config coherence review;
+  - `debug-dialogue` — "why did the bot do that" in one dialogue;
+  - `check-agent-setup` — integration/readiness sweep;
   - `rewrite-prompt` — draft a new prompt version, get the user's explicit approval of
     the exact text, save it (disabled by default);
   - `decompose-into-playbooks` — split a monolith prompt into a core + playbooks and
@@ -39,29 +58,25 @@ silently, no secrets to store.
   - `work-client-feedback` — read the feedback queue, investigate remarks, then reply,
     move cards and resolve comments after approval of the exact text or change;
   - `speech-insights` — what customers ask, object to and decide across many dialogues:
-    export every dialogue of a filtered set as transcripts, read them all (with subagents),
-    report counts with denominators and quotes with message ids.
+    every dialogue of a filtered set read, counts with denominators, quotes with message ids.
 
-Authoring knowledge (prompt anatomy, the English/Russian split, playbook rules) is
-served by the MCP as the `prompt-authoring` and `playbooks` topics, and how
-simulations work as the `simulations` topic. The skills tell Claude to read them first.
-
-Everything is read-only except `create_prompt_version` and `create_prompt` (prompts)
-and the synthetic-customer tools (`create_sim_personas`, `update_sim_persona`,
-`draft_sim_persona`, `run_sim_personas` — test data and token spend), and client-feedback
-writes (`reply_feedback_comment`, `move_feedback_card`, `set_feedback_comment_state`).
-Writes require the user's approval; feedback changes are visible to the client under
-the signed-in CSM's identity. All other configuration changes happen in the dashboard.
+Everything is read-only except `create_prompt_version` and `create_prompt` (prompts), the
+synthetic-customer tools (`create_sim_personas`, `update_sim_persona`, `draft_sim_persona`,
+`run_sim_personas` — test data and token spend) and the client-feedback writes
+(`reply_feedback_comment`, `move_feedback_card`, `set_feedback_comment_state`). Writes
+require the user's approval; feedback changes are visible to the client under the
+signed-in user's identity. All other configuration changes happen in the dashboard.
 
 ## Updating
 
-Maintainers: bump `version` in `plugins/sance-inspection/.claude-plugin/plugin.json`
+Maintainers: bump `version` in `plugins/sance-operator/.claude-plugin/plugin.json`
 and push. Users: `/plugin marketplace update sance` (or wait for the periodic
 refresh).
 
 ## Design principle
 
-Skills carry *methodology only*. Platform knowledge (entity semantics, pipeline
-order, field meanings) is served live by the MCP server from the backend repo's
-canonical docs — so it is always current and never duplicated here. If a skill and a
-tool result disagree, the tool result wins.
+Skills carry *how to do the work through the MCP tools* only. How the platform works
+(entities, mechanisms, settings, statuses, what a change does) lives in the platform's
+knowledge base, written next to the code and checked against it, and the skills point into
+it by unit id instead of copying it. If a skill and the knowledge base or a tool result
+disagree, the knowledge base and the tool result win.

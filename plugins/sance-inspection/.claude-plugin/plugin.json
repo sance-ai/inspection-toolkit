@@ -1,8 +1,0 @@
-{
-  "name": "sance-inspection",
-  "description": "Sance AI platform inspection for CSMs: MCP tools over agent configuration, dialogue debugging and client feedback, plus the investigation methodologies",
-  "version": "0.10.0",
-  "author": {
-    "name": "Sance AI"
-  }
-}
