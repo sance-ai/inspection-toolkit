@@ -11,7 +11,7 @@ In Claude Code:
 
 ```
 /plugin marketplace add sance-ai/operator-plugin
-/plugin install sance-operator@sance
+/plugin install operator@sance-ai
 ```
 
 Restart the session. The first tool call opens a browser — a consent page, then
@@ -20,17 +20,20 @@ silently, no secrets to store.
 
 ### Coming from `sance-inspection`
 
-The plugin was renamed. Remove the old one and install the new one:
+The plugin is now `operator` and the marketplace `sance-ai` (they were `sance-inspection`
+and `sance`). Remove the old pair and install the new one:
 
 ```
 /plugin uninstall sance-inspection@sance
-/plugin marketplace update sance
-/plugin install sance-operator@sance
+/plugin marketplace remove sance
+/plugin marketplace add sance-ai/operator-plugin
+/plugin install operator@sance-ai
 ```
 
-Permission rules in your Claude Code settings that name
-`mcp__plugin_sance-inspection_sance-ai__...` need the new prefix
-`mcp__plugin_sance-operator_sance-ai__...` (the server, its URL and your login are unchanged).
+Skills are now `operator:<skill>`; the entry skill is `operator:start-here`. Permission rules
+in your Claude Code settings that name `mcp__plugin_sance-inspection_sance-ai__...` need the
+new prefix `mcp__plugin_operator_sance-ai__...` (the server, its URL and your login are
+unchanged).
 
 ## What you get
 
@@ -43,8 +46,8 @@ Permission rules in your Claude Code settings that name
     LLM system prompts, synthetic-customer tests, client feedback and dialogue transcripts in
     bulk.
 - Skills:
-  - `sance-operator` — start here: the knowledge base, login troubleshooting, which skill
-    for which question, tool etiquette, the rules for the tools that write;
+  - `start-here` — the knowledge base, login troubleshooting, which skill for which
+    question, tool etiquette, the rules for the tools that write;
   - `review-agent-config` — config coherence review;
   - `debug-dialogue` — "why did the bot do that" in one dialogue;
   - `check-agent-setup` — integration/readiness sweep;
@@ -69,8 +72,8 @@ signed-in user's identity. All other configuration changes happen in the dashboa
 
 ## Updating
 
-Maintainers: bump `version` in `plugins/sance-operator/.claude-plugin/plugin.json`
-and push. Users: `/plugin marketplace update sance` (or wait for the periodic
+Maintainers: bump `version` in `plugins/operator/.claude-plugin/plugin.json`
+and push. Users: `/plugin marketplace update sance-ai` (or wait for the periodic
 refresh).
 
 ## Design principle

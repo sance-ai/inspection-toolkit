@@ -1,12 +1,15 @@
 {
-  "name": "sance",
+  "name": "sance-ai",
   "owner": {
     "name": "Sance AI"
   },
+  "metadata": {
+    "description": "Sance AI plugins for Claude Code"
+  },
   "plugins": [
     {
-      "name": "sance-operator",
-      "source": "./plugins/sance-operator",
+      "name": "operator",
+      "source": "./plugins/operator",
       "description": "Sance AI platform for staff through the sance-ai MCP server: the platform's knowledge base, agent inspection, dialogue debugging, prompt authoring, synthetic-customer tests and client feedback, plus the working methods"
     }
   ]

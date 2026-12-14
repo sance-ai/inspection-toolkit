@@ -1,5 +1,5 @@
 ---
-name: sance-operator
+name: start-here
 description: Use for any Sance AI platform task through the sance-ai MCP server — how an agent is set up or how a mechanism works (the platform's knowledge base), why an agent or dialogue behaved as it did, prompts and playbooks, synthetic-customer tests, client feedback, research across dialogues. Login, the knowledge tools, which skill to use, rules for the tools that write. Start here.
 ---
 
