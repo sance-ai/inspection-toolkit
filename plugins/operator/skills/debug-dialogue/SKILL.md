@@ -5,6 +5,12 @@ description: Use when investigating a specific Sance dialogue — why the bot re
 
 # Debug one dialogue
 
+Read first: `results` (reading one dialogue, following one turn, message statuses, lead
+events), `guide/diagnose-agent-silent-or-wont-stop`, and the document of the mechanism the
+question is about (`state-tree`, `schedules-and-follow-ups`, `handoff`, `rag`), its `Check it`
+section (`knowledge_get(id, section="check-it")`). They explain how the platform works; this
+skill is how to read one dialogue's record through the MCP tools.
+
 Goal: reconstruct what actually happened in one dialogue and name the cause with
 evidence. The dialogue id comes from the dashboard; if the product id is unknown,
 resolve it with `locate_entity(dialogue_id=...)` — one call, never a product search.
@@ -34,7 +40,7 @@ resolve it with `locate_entity(dialogue_id=...)` — one call, never a product s
 | why did it SAY that | `events` (the llm_run for the turn), then `export_llm_message_instructions` for that one call (download, grep the relevant part) — the historical ground truth of what the model saw |
 | why no escalation | `escalation`: gate_decisions rows (mode/label/armed/reason). No rows + mode=off means the gate never ran. Budget exhaustion is never persisted — treat as possible, not provable |
 | why no ping / follow-up | `pings`: the `eligibility_replay` evaluates every production clause against CURRENT state and names `first_failing_clause`. Runtime-only gates (debounce, chain timing, throttling) are listed in the legend as non-replayable |
-| why this tree node | `dialogue_tree`: `movements` are the historical record; `arbiter_turns` carry the per-node condition verdicts and the arbiter's reason, recovered from stored LLM runs |
+| why this tree node | `dialogue_tree`: `movements` are the historical record, with the routing decisions recovered from stored LLM runs (fields in the legend); how a decision is made: `state-tree`, section `how-one-decision-is-made` |
 | what data did extraction write | `lead_snapshot`: CRM field values with per-row source/actor provenance, stage movements, refusal assignments (these store reason + confidence) |
 | did retrieval fire, with what | `rag`: per-run gate decision, rewritten query, selected units |
 | why didn't the bot know X | `rag` for that turn: was retrieval gated off, what was the rewritten query, which unit ids were selected. Then find the document that SHOULD have answered (`inspect_agent` area `knowledge_base` lists documents) and `export_knowledge_document(format="units")`: grep for the fact in `content`, and compare the unit's `search_text` with the rewritten query — a fact present in `content` but phrased very differently in `search_text` is a matching problem; a fact absent from every unit was never in the knowledge base (or was lost in extraction — compare with `format="original"`) |
@@ -51,8 +57,9 @@ resolve it with `locate_entity(dialogue_id=...)` — one call, never a product s
   prompt unrecoverable", don't reconstruct it.
 - A missing llm_run is not proof nothing ran (best-effort writes) — phrase as
   "no record", not "did not happen".
-- Detected language, sanitizer verdicts, router picks, delivery-failure text: not
-  persisted. If the cause seems to live there, say exactly that and stop.
+- What is not persisted is listed in the legend's `not_persisted`. If the cause seems to
+  live there, say exactly that and stop. Why a message failed: `results`, section
+  `message-statuses`.
 - `eligible_now=true` in the ping replay does NOT mean it was eligible yesterday —
   the replay runs against current state; combine with lead_events for history.
 - One section erroring (`section_error`) degrades that section only — report the

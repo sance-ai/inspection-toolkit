@@ -5,6 +5,10 @@ description: "Use when a question is about what is SAID across many Sance dialog
 
 # Speech insights across many dialogues
 
+Read first: `results` (finding dialogues and the search filters, message statuses and who wrote a
+message, numbers that mislead) and `guide/improve-find-what-to-fix` (turning cohorts of
+dialogues into one proposed change). `knowledge_get(id)`.
+
 Goal: an answer about many conversations that rests on every dialogue in the set, with numbers
 anyone can recount and quotes anyone can find. The failure this skill exists to prevent: reading
 a convenient 20 of 400 transcripts and reporting "customers mostly…".
@@ -49,11 +53,9 @@ a convenient 20 of 400 transcripts and reporting "customers mostly…".
 
 ## Reading the transcripts right
 
-- **Who spoke.** `Customer` is the customer. `Bot` is our agent; in brackets, what produced a
-  message that is not a reply (`follow-up step 2`, `initial_outreach`, reminders, prepared
-  messages). `Manager` is a person on the company's side, `Sent via API` a person or the
-  client's system through the platform, `Client's bot` the client's own bot platform, `Imported
-  history` was written before the dialogue existed. Never credit a manager's words to the bot.
+- **Who spoke.** The export's `README.md` names every speaker label (customer, our agent and
+  what produced a non-reply message, managers, the API, the client's own bot, imported history).
+  Never credit a manager's words to the bot.
 - **`[FAILED: never delivered]`**: the customer never saw it. Silence after it is not a reaction.
 - **Facts are labels, not ground truth.** `stage now` is the lead's CURRENT stage and a sibling
   dialogue may have set it (`last stage this dialogue set` is this one's own). The refusal reason
