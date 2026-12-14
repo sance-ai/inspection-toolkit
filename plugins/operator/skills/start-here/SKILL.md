@@ -7,9 +7,9 @@ description: Use for any Sance AI platform task through the sance-ai MCP server 
 
 This plugin is how a Sance staff member's Claude works on a company's agents through the
 `sance-ai` MCP server: read how an agent is set up, find why it behaved as it did, prepare
-changes. The server reads everything; it writes only prompt and playbook versions,
-synthetic-customer tests and replies on client feedback. Every other change is the
-person's, in the dashboard.
+changes. The server reads everything; it writes only prompt and playbook versions, one
+node of a dialogue tree, a knowledge file, synthetic-customer tests and replies on client
+feedback. Every other change is the person's, in the dashboard.
 
 **All judgment is yours.** Tools return facts and documents, never verdicts; numbers come
 from tool results, never from memory.
@@ -36,7 +36,8 @@ needs `audience="all"`.
 
 Guides and API pages are written as HTTP operations, which a staff session cannot call. Use
 them to understand, and to tell the person exactly what to change in the dashboard (which
-object, which field, from what to what) — never as if you could make the change.
+object, which field, from what to what) — never as if you could make the change. The two
+exceptions are a tree node and a knowledge file: `edit-tree-and-knowledge`.
 
 The mechanisms combine in more ways than any guide shows. Before proposing a design, or
 telling someone the platform cannot do a thing, read the map's `from-an-aim-to-a-mechanism`
@@ -65,6 +66,7 @@ products); product id → `product_overview`; only a name → ask for the id or 
 | Is the agent configured coherently, does it match the client's requirements | `review-agent-config` |
 | Why did the bot say/do that in THIS dialogue (no escalation, no ping, wrong stage) | `debug-dialogue` |
 | Nothing works: channels, CRM sync, lead import, outreach | `check-agent-setup` |
+| Change a tree node (routing, instructions, actions), add or replace a knowledge file | `edit-tree-and-knowledge` |
 | Rewrite or fix one prompt | `rewrite-prompt` |
 | Split a monolith prompt into a core and playbooks | `decompose-into-playbooks` |
 | Test with simulated customers, compare a draft with live | `test-with-synthetic-customers` |
@@ -77,8 +79,8 @@ from `dialogue_filter_options`). "How does X work / can the platform do Y": the 
 ## Tool etiquette
 
 - **Completeness.** A "which / where / all" question is about EVERY item. `search_agent_text`
-  scans every live prompt, playbook catalog line, prepared message and knowledge-base unit in
-  one call: quote its `summary`. `export_prompts` gets every live prompt with a manifest
+  scans every live prompt, playbook catalog line, prepared message, tree node text and
+  knowledge-base unit in one call: quote its `summary`. `export_prompts` gets every live prompt with a manifest
   (version, sha256): a `.sance/` copy not in it is not the live text. Say what you did not
   check at the START of the answer. Save context with files, `grep` and `jq`, never by
   covering less.
@@ -89,7 +91,9 @@ from `dialogue_filter_options`). "How does X work / can the platform do Y": the 
   `Bash(curl -sf *mcp-inspection.ru.sance.ai*)`: suggest it, never edit their settings.
 - `inspect_agent`: one area at a time, only those the question needs, all when it is about all.
 - The company's own knowledge base (what its agent answers from) is read with
-  `export_knowledge_document`; it changes in the dashboard.
+  `export_knowledge_document`: the file as uploaded (`format="original"`), the extracted text
+  (`"text"`) or its retrievable units (`"units"`). A file is added or replaced through
+  `edit-tree-and-knowledge`; deleting one is a dashboard change.
 - Masked companies (`pii` block): names and contacts are consistent stand-ins, never the real
   customer.
 
@@ -105,6 +109,9 @@ own permission prompt is not that go-ahead.
   back by `prepare_prompt_upload` → `curl -sf -T <file> "<url>"` → the write with `upload_id` +
   `content_sha256`, pinning the reviewed bytes (a repeat writes nothing). Relay content-check
   findings verbatim; acknowledge one only after the person agrees.
+- **Tree nodes and knowledge files** (`edit-tree-and-knowledge`): `save_dialogue_node` and
+  `save_knowledge_document` change the live agent AT ONCE and keep no earlier version. A new
+  prompt version waits disabled; these do not. Keep what you read before the change.
 - **Synthetic customers** (`test-with-synthetic-customers`): `create_sim_personas`,
   `update_sim_persona`, `draft_sim_persona`, `run_sim_personas` spend the company's tokens.
 - **Client feedback** (`work-client-feedback`): `reply_feedback_comment`,

@@ -56,7 +56,7 @@ Semantic (read the texts, think):
   built from) and check for contradictions (prices, program names, deadlines,
   conditions stated differently in the two), and for knowledge pasted into the prompt
   that belongs in the knowledge base (`prompts#what-does-not-belong-in-the-main-prompt`).
-  The knowledge base is read-only here — report, the fix happens in the dashboard.
+  Report findings first; a fix the user asks for goes through `edit-tree-and-knowledge`.
 - The prompt instructs behaviour the config disables or the platform cannot do: check every
   instruction against `prompts#capability-alignment` and the `agent_config` facts.
 - Tree conditions that overlap semantically — two nodes whose conditions both match the

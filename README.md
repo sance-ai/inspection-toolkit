@@ -51,6 +51,8 @@ unchanged).
   - `review-agent-config` — config coherence review;
   - `debug-dialogue` — "why did the bot do that" in one dialogue;
   - `check-agent-setup` — integration/readiness sweep;
+  - `edit-tree-and-knowledge` — change one node of a dialogue tree, or add or replace a
+    knowledge file, after the user's approval of the exact change (live at once);
   - `rewrite-prompt` — draft a new prompt version, get the user's explicit approval of
     the exact text, save it (disabled by default);
   - `decompose-into-playbooks` — split a monolith prompt into a core + playbooks and
@@ -63,12 +65,19 @@ unchanged).
   - `speech-insights` — what customers ask, object to and decide across many dialogues:
     every dialogue of a filtered set read, counts with denominators, quotes with message ids.
 
-Everything is read-only except `create_prompt_version` and `create_prompt` (prompts), the
-synthetic-customer tools (`create_sim_personas`, `update_sim_persona`, `draft_sim_persona`,
-`run_sim_personas` — test data and token spend) and the client-feedback writes
-(`reply_feedback_comment`, `move_feedback_card`, `set_feedback_comment_state`). Writes
-require the user's approval; feedback changes are visible to the client under the
-signed-in user's identity. All other configuration changes happen in the dashboard.
+Everything is read-only except:
+
+- `save_dialogue_node` and `save_knowledge_document`: they change a live agent at once and
+  keep no earlier version;
+- `create_prompt_version` and `create_prompt` (prompts; a new version is disabled until
+  someone enables it);
+- the synthetic-customer tools (`create_sim_personas`, `update_sim_persona`,
+  `draft_sim_persona`, `run_sim_personas`): test data and token spend;
+- the client-feedback writes (`reply_feedback_comment`, `move_feedback_card`,
+  `set_feedback_comment_state`): visible to the client under the signed-in user's identity.
+
+Every write requires the user's approval. All other configuration changes happen in the
+dashboard.
 
 ## Updating
 
