@@ -31,10 +31,11 @@ it fixed, and close the loop with the client — without ever writing to the cli
    that the data cannot show it (see the bundle legend's `not_persisted`). A remark can also be
    a client preference, not a bug: say so instead of inventing a fix.
 5. **Fix through the usual workflows**, each with its own approvals: `rewrite-prompt` (a new prompt
-   version), `decompose-into-playbooks` / `create_prompt` (a playbook), dashboard changes for
-   anything the MCP cannot write (tree, pings, settings) — describe them exactly for the user.
-   Where useful, check the fix with `test-with-synthetic-customers` (the client's dialogue makes a
-   good persona: `draft_sim_persona`).
+   version), `decompose-into-playbooks` / `create_prompt` (a playbook), `edit-tree-and-knowledge`
+   (one tree node, a knowledge file), dashboard changes for anything the MCP cannot write (pings,
+   settings, deleting a node) — describe them exactly for the user. Where useful, check the fix
+   with `test-with-synthetic-customers` (the client's dialogue makes a good persona:
+   `draft_sim_persona`).
 6. **Close the loop with the client** — only after the user approves each step:
    - **Reply**: draft the reply in chat (short, in the client's language, what was wrong and what
      changed — no internal ids, model names or prompt text), get an explicit "yes, send it", then
