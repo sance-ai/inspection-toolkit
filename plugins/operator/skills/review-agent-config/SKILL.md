@@ -72,8 +72,8 @@ Semantic (read the texts, think):
 If the user supplies a requirements document, map each requirement to the config
 element that implements it and mark: implemented / partially / contradicted / absent.
 Quote the config evidence (ids, field values) for every verdict. For an absent or partial
-one, say which mechanisms could implement it (`map#from-an-aim-to-a-mechanism`, then
-`what-it-makes-possible` in each candidate's document) before calling it impossible.
+one, say which mechanisms could implement it (the `possibilities` page lists every
+capability; then each candidate's document) before calling it impossible.
 
 ## Report format
 

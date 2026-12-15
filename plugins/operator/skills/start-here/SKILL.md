@@ -27,6 +27,9 @@ needs `audience="all"`.
 - **The map** (`map`): entities, from an aim to the mechanisms that can serve it, build
   order, changing a live agent, and the symptom router (what to read and inspect for what is
   observed).
+- **The possibilities page** (`possibilities`): every capability of every subsystem in two
+  or three lines (what it achieves, the mechanism and its setting, its limit), one block per
+  subsystem document. It always comes back whole: one read shows what the platform can do.
 - **Subsystem documents** (`outreach`, `crm`, `state-tree`, `prompts`, …): what a mechanism
   makes possible, how it works, its settings, what a change does, and `Check it` (what
   inspection facts mean, failures without an error). `inspect_agent` names its area's document in `docs_ref`: read it
@@ -40,8 +43,11 @@ object, which field, from what to what) — never as if you could make the chang
 exceptions are a tree node and a knowledge file: `edit-tree-and-knowledge`.
 
 The mechanisms combine in more ways than any guide shows. Before proposing a design, or
-telling someone the platform cannot do a thing, read the map's `from-an-aim-to-a-mechanism`
-section and `what-it-makes-possible` in the document of each mechanism the job could use.
+telling someone the platform cannot do a thing, read `possibilities` and choose from it:
+do not invent a mechanism and then check whether it exists. A thing that is not on the page
+is most likely not on the platform; confirm with `knowledge_search` before saying so. Then
+read the document of each mechanism you chose, and the map's `from-an-aim-to-a-mechanism`
+section for combinations.
 
 ## Login
 
