@@ -1,15 +1,16 @@
 ---
 name: start-here
-description: Use for any Sance AI platform task through the sance-ai MCP server — how an agent is set up or how a mechanism works (the platform's knowledge base), why an agent or dialogue behaved as it did, prompts and playbooks, synthetic-customer tests, client feedback, research across dialogues. Login, the knowledge tools, which skill to use, rules for the tools that write. Start here.
+description: Use for any Sance AI platform task through the sance-ai MCP server — how an agent is set up or how a mechanism works (the platform's knowledge base), why an agent or dialogue behaved as it did, prompts and playbooks, synthetic-customer tests, client feedback, research across dialogues, setting up one client's company through the platform API. Login, admin and operator connections, the knowledge tools, which skill to use, rules for the tools that write. Start here.
 ---
 
 # Sance operator — start here
 
 This plugin is how a Sance staff member's Claude works on a company's agents through the
 `sance-ai` MCP server: read how an agent is set up, find why it behaved as it did, prepare
-changes. The server reads everything; it writes only prompt and playbook versions, one
-node of a dialogue tree, a knowledge file, synthetic-customer tests and replies on client
-feedback. Every other change is the person's, in the dashboard.
+changes. On an admin connection the server reads everything; it writes only prompt and
+playbook versions, one node of a dialogue tree, a knowledge file, synthetic-customer tests
+and replies on client feedback. Every other change is the person's, in the dashboard, or
+goes through an operator connection (below).
 
 **All judgment is yours.** Tools return facts and documents, never verdicts; numbers come
 from tool results, never from memory.
@@ -22,7 +23,7 @@ anything works. The skills do not repeat it; where one disagrees with it, it win
 Russian words; API operations and schemas too), read with `knowledge_get(id)` or one section,
 `knowledge_get(id, section=<slug from the outline>)`, which the skills write as `id#section`.
 A unit over 30,000 characters comes back as its outline: ask for sections. Developer content
-needs `audience="all"`.
+needs `audience="all"`, which only an admin connection reads.
 
 - **The map** (`map`): entities, from an aim to the mechanisms that can serve it, build
   order, changing a live agent, and the symptom router (what to read and inspect for what is
@@ -37,10 +38,11 @@ needs `audience="all"`.
 - **Guides** (`guide/<slug>`): worked examples of whole jobs, not procedures to copy.
 - **API and schema pages** (`api:<METHOD> <path>`, `schema:<Name>`): reference for what exists.
 
-Guides and API pages are written as HTTP operations, which a staff session cannot call. Use
-them to understand, and to tell the person exactly what to change in the dashboard (which
+Guides and API pages are written as HTTP operations. An admin connection cannot call them:
+use them to understand, and to tell the person exactly what to change in the dashboard (which
 object, which field, from what to what) — never as if you could make the change. The two
-exceptions are a tree node and a knowledge file: `edit-tree-and-knowledge`.
+exceptions are a tree node and a knowledge file: `edit-tree-and-knowledge`. An operator
+connection calls them with `api_read` and `api_write` (below).
 
 The mechanisms combine in more ways than any guide shows. Before proposing a design, or
 telling someone the platform cannot do a thing, read `possibilities` and choose from it:
@@ -51,16 +53,49 @@ section for combinations.
 
 ## Login
 
-The first tool call opens a browser: a consent page, then Yandex login with the work
-(`@ru.sance.ai`) account. Tokens refresh silently for about 30 days.
+The first tool call opens a browser: a consent page, Yandex login with the work
+(`@ru.sance.ai`) account, then the "Connect as" page (below). An admin connection refreshes
+silently for about 30 days (sooner after a week unused); an operator connection has no
+time limit: it ends when it is revoked or its Yandex sign-in is lost.
 
-1. Auth/401 errors after weeks of working → the refresh token expired: `/mcp`, `sance-ai`,
-   re-authenticate.
+1. Auth/401 errors after weeks of working → the refresh token expired or the connection was
+   revoked: `/mcp`, `sance-ai`, re-authenticate.
 2. Browser flow completes but tools refuse → the account must be a `@ru.sance.ai` Yandex email
    AND an active admin user on the platform (one dashboard login with it creates the user).
 3. The flow errors before or at Yandex → server-side: escalate to engineering, don't retry in
    a loop.
 4. Never `claude mcp remove sance-ai` to fix auth: the registration comes from this plugin.
+
+## Admin or operator connection
+
+The page after the Yandex login asks what the connection is; re-authenticating asks again.
+
+| | Admin (default) | Operator |
+|---|---|---|
+| For | inspection and debugging, every company | working on one client's company through the platform API |
+| Tools | the knowledge tools and every tool the skills below use | `knowledge_map`, `knowledge_search`, `knowledge_get` (no `audience="all"`), `api_read`, `api_write` |
+
+A tool missing from your list belongs to the other kind: when the task needs it, say which
+connection it takes. The skills below need an admin connection. On an operator connection:
+
+1. Read `possibilities`, then the document of each mechanism you choose.
+2. Find the operation with `knowledge_search` (`kinds=["api"]`) and read it with
+   `knowledge_get("api:<METHOD> <path>")`: parameters, body schema, response.
+3. Read with `api_read`: the path with its ids filled in (`/v1/leads/123`), `query` by name.
+   Everything is the one company's; another company's object answers 403 or 404.
+4. Write with `api_write` only after reading the object (keep what you read, to put it back)
+   and after the person approved the exact request: method, path and body. It is live at once
+   and a delete keeps no copy. A timeout may still have written: read before retrying.
+
+The API tools refuse a company that masks personal data, carry JSON only (no files), and cut
+a body over 30,000 characters: narrow with filters or a smaller page.
+
+For an admin and an operator connection side by side, the person adds the server a second
+time under another name and signs in to each once:
+
+```
+claude mcp add --transport http --scope user sance-ai-operator https://mcp-inspection.ru.sance.ai/mcp
+```
 
 ## Which skill
 
@@ -105,9 +140,11 @@ from `dialogue_filter_options`). "How does X work / can the platform do Y": the 
 
 ## Tools that write
 
-Each needs the person's explicit go-ahead on the exact text, batch, run or change; the tool's
-own permission prompt is not that go-ahead.
+Each needs the person's explicit go-ahead on the exact text, batch, run, change or request;
+the tool's own permission prompt is not that go-ahead.
 
+- **The platform API** (operator connection): `api_write` — every call, live for the client's
+  company at once. Read the object first and keep it.
 - **Prompts** (`rewrite-prompt`, `decompose-into-playbooks`): `create_prompt_version` (leave
   `enable` false unless told to make it live) and `create_prompt` (meant for playbooks; for
   another type it would shadow the live prompt: never pass `replace_live=true` on your own).
