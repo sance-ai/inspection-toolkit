@@ -15,11 +15,10 @@ In Claude Code:
 ```
 
 Restart the session. The first tool call opens a browser — a consent page, then
-Yandex login. Use your work (`@ru.sance.ai`) Yandex account. Then choose what the
-connection is: **Admin** (the default: every tool below, every company) or **Operator**
-(one client's company: the knowledge tools plus `api_read` and `api_write` over the
-platform API). Done: tokens refresh silently, no secrets to store. For both kinds side by
-side, add the server a second time under another name (`start-here` says how).
+Yandex login. Use your work (`@ru.sance.ai`) Yandex account. Then, on the "Connect as"
+page, choose **Admin**: every tool below, for every company. (**Operator** gives the app an
+operator token for one company instead; it is for installations that should reach only that
+company.) Done: tokens refresh silently, no secrets to store.
 
 ### Coming from `sance-inspection`
 
@@ -45,15 +44,18 @@ unchanged).
     `knowledge_map` (the platform map and the catalog of documents and guides),
     `knowledge_search` (find units and sections by words, API operations and schemas
     included), `knowledge_get` (read one unit or one section);
-  - on an admin connection: per-area agent inspection, prompt texts and authoring, dialogue
-    debug bundles, historical LLM system prompts, synthetic-customer tests, client feedback
-    and dialogue transcripts in bulk;
-  - on an operator connection: `api_read` and `api_write`, the platform's published HTTP API
-    for that one company.
+  - per-area agent inspection, prompt texts and authoring, dialogue debug bundles,
+    historical LLM system prompts, synthetic-customer tests, client feedback and dialogue
+    transcripts in bulk;
+  - `api_read` and `api_write`: the platform's published HTTP API for the one company each
+    call names (`company_id`), as you limited to that company, with no admin rights;
+  - `create_operator_token`, `list_operator_tokens`, `revoke_operator_token`: operator
+    tokens, the credential of an installation that should reach one company only (the
+    knowledge tools and the API tools for that company).
 - Skills:
-  - `start-here` — the knowledge base, login troubleshooting, admin and operator
-    connections, which skill for which question, tool etiquette, the rules for the tools
-    that write;
+  - `start-here` — the knowledge base, login troubleshooting, the platform API, operator
+    tokens, which skill for which question, tool etiquette, the rules for the tools that
+    write;
   - `review-agent-config` — config coherence review;
   - `debug-dialogue` — "why did the bot do that" in one dialogue;
   - `check-agent-setup` — integration/readiness sweep;
@@ -81,11 +83,12 @@ Everything is read-only except:
   `draft_sim_persona`, `run_sim_personas`): test data and token spend;
 - the client-feedback writes (`reply_feedback_comment`, `move_feedback_card`,
   `set_feedback_comment_state`): visible to the client under the signed-in user's identity;
-- `api_write` on an operator connection: any published write of the API, live for the
-  company at once.
+- `api_write`: any published write of the API, live for the named company at once;
+- `create_operator_token` and `revoke_operator_token`: a token is shown once, and a revoked
+  one stops working at once.
 
-Every write requires the user's approval. On an admin connection all other configuration
-changes happen in the dashboard.
+Every write requires the user's approval. What these tools cannot change (admin-only
+operations, companies that mask personal data, file uploads) happens in the dashboard.
 
 ## Updating
 
